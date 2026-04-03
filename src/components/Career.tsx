@@ -15,43 +15,37 @@ const Career = () => {
           <div className="career-info-box">
             <div className="career-info-in">
               <div className="career-role">
-                <h4>Position In Company</h4>
-                <h5>Company Name</h5>
+                <h4>Committee Head</h4>
+                <h5>AARUUSH Tech Fest</h5>
               </div>
-              <h3>20XX</h3>
+              <h3>2022-24</h3>
             </div>
             <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Enim
-              labore sit non ipsum temporibus quidem, deserunt eaque officiis
-              mollitia ratione suscipit repellat.
+              Served as the Committee Head for the annual Technology Fest, leading and supervising a team of 50-100 juniors in managing campus-wide decorations and event execution.
             </p>
           </div>
           <div className="career-info-box">
             <div className="career-info-in">
               <div className="career-role">
-                <h4>Position In Company</h4>
-                <h5>Company Name</h5>
+                <h4>Program Analyst Intern</h4>
+                <h5>Cognizant</h5>
               </div>
-              <h3>20XX</h3>
+              <h3>2024-25</h3>
             </div>
             <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Enim
-              labore sit non ipsum temporibus quidem, deserunt eaque officiis
-              mollitia ratione suscipit repellat.
+              Learned data warehousing and built ETL pipelines on Google Cloud Platform using BigQuery and Cloud Storage. Worked with big data technologies like Hadoop and Spark, and implemented real-time data streaming using Apache Kafka.
             </p>
           </div>
           <div className="career-info-box">
             <div className="career-info-in">
               <div className="career-role">
-                <h4>Position In Company</h4>
-                <h5>Company Name</h5>
+                <h4>SDE-1</h4>
+                <h5>Verizon</h5>
               </div>
               <h3>NOW</h3>
             </div>
             <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Enim
-              labore sit non ipsum temporibus quidem, deserunt eaque officiis
-              mollitia ratione suscipit repellat.
+              Contributed to Vz-GPT, a production-grade AI agent platform. Designed and implemented AI-driven reporting agents using LangGraph, Python, FastAPI, and Google Vertex AI to automate analytics.
             </p>
           </div>
         </div>

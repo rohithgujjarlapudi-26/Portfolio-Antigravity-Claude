@@ -29,10 +29,11 @@ const Scene = () => {
 
       const renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
+        antialias: false, // disabled for performance — use post-process AA if needed
       });
       renderer.setSize(container.width, container.height);
-      renderer.setPixelRatio(window.devicePixelRatio);
+      // Clamp pixel ratio — prevents 4-9x overdraw on Retina/4K displays
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
       canvasDiv.current.appendChild(renderer.domElement);
@@ -106,6 +107,8 @@ const Scene = () => {
         landingDiv.addEventListener("touchstart", onTouchStart);
         landingDiv.addEventListener("touchend", onTouchEnd);
       }
+      // Only update point light when screenlight opacity crosses the threshold
+      let prevOpacity = -1;
       const animate = () => {
         requestAnimationFrame(animate);
         if (headBone) {
@@ -117,7 +120,13 @@ const Scene = () => {
             interpolation.y,
             THREE.MathUtils.lerp
           );
-          light.setPointLight(screenLight);
+          if (screenLight) {
+            const op = screenLight.material.opacity;
+            if (Math.abs(op - prevOpacity) > 0.01) {
+              light.setPointLight(screenLight);
+              prevOpacity = op;
+            }
+          }
         }
         const delta = clock.getDelta();
         if (mixer) {

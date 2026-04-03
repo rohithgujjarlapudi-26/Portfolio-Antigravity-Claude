@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { useRef, useMemo, useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { EffectComposer, N8AO } from "@react-three/postprocessing";
@@ -124,15 +124,56 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
   );
 }
 
+// Per-sphere materials are fixed at creation time to avoid thrashing on re-render
+const sphereMaterials = spheres.map(
+  (_, i) =>
+    new THREE.MeshPhysicalMaterial({
+      map: textures[i % textures.length],
+      emissive: "#ffffff",
+      emissiveMap: textures[i % textures.length],
+      emissiveIntensity: 0.3,
+      metalness: 0.5,
+      roughness: 1,
+      clearcoat: 0.1,
+    })
+);
+
+
 const TechStack = () => {
   const [isActive, setIsActive] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  // Only make TechStack visible when it ACTUALLY enters the viewport.
+  // No rootMargin - we do NOT want early triggering while Work is still pinned.
+  // Also controls Canvas frameloop to save GPU when off-screen.
+  useEffect(() => {
+    // Start hidden
+    if (sectionRef.current) {
+      sectionRef.current.style.opacity = "0";
+      sectionRef.current.style.transition = "opacity 0.6s ease";
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsMounted(entry.isIntersecting);
+        if (sectionRef.current) {
+          // Only reveal TechStack when it truly enters the viewport
+          sectionRef.current.style.opacity = entry.isIntersecting ? "1" : "0";
+        }
+      },
+      { threshold: 0.05 } // Fire only when 5% of TechStack is actually on screen
+    );
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY || document.documentElement.scrollTop;
-      const threshold = document
-        .getElementById("work")!
-        .getBoundingClientRect().top;
+      const workEl = document.getElementById("work");
+      if (!workEl) return;
+      const threshold = workEl.getBoundingClientRect().top;
       setIsActive(scrollY > threshold);
     };
     document.querySelectorAll(".header a").forEach((elem) => {
@@ -151,26 +192,13 @@ const TechStack = () => {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
-  const materials = useMemo(() => {
-    return textures.map(
-      (texture) =>
-        new THREE.MeshPhysicalMaterial({
-          map: texture,
-          emissive: "#ffffff",
-          emissiveMap: texture,
-          emissiveIntensity: 0.3,
-          metalness: 0.5,
-          roughness: 1,
-          clearcoat: 0.1,
-        })
-    );
-  }, []);
 
   return (
-    <div className="techstack">
+    <div className="techstack" ref={sectionRef}>
       <h2> My Techstack</h2>
 
       <Canvas
+        frameloop={isMounted ? "always" : "demand"}
         shadows
         gl={{ alpha: true, stencil: false, depth: false, antialias: false }}
         camera={{ position: [0, 0, 20], fov: 32.5, near: 1, far: 100 }}
@@ -188,13 +216,13 @@ const TechStack = () => {
         />
         <directionalLight position={[0, 5, -4]} intensity={2} />
         <Physics gravity={[0, 0, 0]}>
-          <Pointer isActive={isActive} />
+          <Pointer isActive={isActive && isMounted} />
           {spheres.map((props, i) => (
             <SphereGeo
               key={i}
               {...props}
-              material={materials[Math.floor(Math.random() * materials.length)]}
-              isActive={isActive}
+              material={sphereMaterials[i % sphereMaterials.length]}
+              isActive={isActive && isMounted}
             />
           ))}
         </Physics>
